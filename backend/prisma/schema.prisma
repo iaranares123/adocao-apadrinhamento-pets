@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Usuario {
+  id           Int                 @id @default(autoincrement())
+  nome         String
+  cpf          String              @unique
+  email        String              @unique
+  senhaHash    String
+  role         String              @default("CLIENTE") // CLIENTE | ADMIN
+  bloqueado    Boolean             @default(false)
+  solicitacoes SolicitacaoAdocao[]
+  apadrinhamentos Apadrinhamento[]
+  doacoes      Doacao[]
+}
+
+model Pet {
+  id              Int                 @id @default(autoincrement())
+  nome            String
+  especie         String
+  idade           Int
+  sexo            String
+  porte           String
+  vacinado        Boolean             @default(true)
+  castrado        Boolean             @default(true)
+  temperamento    String
+  historicoResgate String
+  fotoUrl         String
+  status          String              @default("Disponível") // Disponível | Em processo | Apadrinhado | Adotado
+  custoMensal     Float
+  solicitacoes    SolicitacaoAdocao[]
+  apadrinhamentos Apadrinhamento[]
+  doacoes         Doacao[]
+}
+
+model SolicitacaoAdocao {
+  id            Int      @id @default(autoincrement())
+  dataEnvio     DateTime @default(now())
+  statusAnalise String   @default("Pendente")
+  mensagem      String
+  usuarioId     Int
+  petId         Int
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  pet           Pet      @relation(fields: [petId], references: [id])
+}
+
+model Apadrinhamento {
+  id          Int      @id @default(autoincrement())
+  tipoPlano   String   // Fixo | Personalizado
+  valorMensal Float
+  dataInicio  DateTime @default(now())
+  ativo       Boolean  @default(true)
+  formaPgto   String   // Pix | Cartao | Boleto
+  usuarioId   Int
+  petId       Int
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  pet         Pet      @relation(fields: [petId], references: [id])
+}
+
+model Doacao {
+  id        Int      @id @default(autoincrement())
+  valor     Float
+  data      DateTime @default(now())
+  formaPgto String   // Pix | Cartao | Boleto
+  usuarioId Int
+  petId     Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+  pet       Pet      @relation(fields: [petId], references: [id])
+}
